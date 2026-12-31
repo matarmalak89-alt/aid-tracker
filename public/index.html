@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>تتبع توزيع المساعدات</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>تتبع توزيع المساعدات</h1>
+  <div id="who" hidden><span id="who-name"></span> <button id="logout" class="link">خروج</button></div>
+</header>
+<p id="offline" class="bar" hidden>ما في إنترنت. التسجيل بينحفظ على الجهاز وبينبعت لما يرجع الاتصال.</p>
+
+<main>
+  <section id="view-login" hidden>
+    <h2>تسجيل الدخول</h2>
+    <form id="login-form">
+      <label>اسم المستخدم <input name="username" autocomplete="username" autocapitalize="none" dir="ltr" required></label>
+      <label>كلمة السر <input name="password" type="password" autocomplete="current-password" dir="ltr" required></label>
+      <button>دخول</button>
+      <p class="msg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="view-give" hidden>
+    <h2>تسجيل تسليم مساعدة</h2>
+    <form id="give-form">
+      <label>العائلة (الرمز أو الاسم أو المنطقة)
+        <input name="family" list="family-options" autocomplete="off" placeholder="FAM-0012" required></label>
+      <datalist id="family-options"></datalist>
+      <label>نوع المساعدة <select name="aidType" class="aid-types"></select></label>
+      <label>شهر التوزيع <input name="cycle" type="month" required></label>
+      <label>الكمية <input name="quantity" type="number" min="1" max="1000" value="1" inputmode="numeric" required></label>
+      <label>ملاحظات (اختياري) <input name="notes" maxlength="200"></label>
+      <button>حفظ التسليم</button>
+      <p class="msg" role="status"></p>
+    </form>
+    <div id="queue-box" hidden>
+      <h3>محفوظ على الجهاز</h3>
+      <ul id="queue" class="list"></ul>
+      <button id="sync" class="second">إرسال الآن</button>
+    </div>
+  </section>
+
+  <section id="view-missing" hidden>
+    <h2>عائلات لم تستلم بعد</h2>
+    <form id="missing-form" class="row">
+      <label>النوع <select name="aidType" class="aid-types"></select></label>
+      <label>الشهر <input name="cycle" type="month" required></label>
+    </form>
+    <p id="missing-count" class="count"></p>
+    <ul id="missing" class="list"></ul>
+  </section>
+
+  <section id="view-families" hidden>
+    <h2>العائلات</h2>
+    <label>بحث <input id="family-search" type="search" placeholder="رمز أو اسم أو منطقة"></label>
+    <button id="new-family" class="second admin">إضافة عائلة</button>
+    <ul id="families" class="list"></ul>
+  </section>
+
+  <section id="view-records" hidden>
+    <h2>سجل التسليمات</h2>
+    <form id="records-form" class="row">
+      <label>النوع <select name="aidType" class="aid-types all"></select></label>
+      <label>الشهر <input name="cycle" type="month"></label>
+    </form>
+    <p id="records-count" class="count"></p>
+    <ul id="records" class="list"></ul>
+  </section>
+
+  <section id="view-audit" hidden>
+    <h2>الإدارة</h2>
+    <h3>الاستخدام اليوم</h3>
+    <p id="usage" class="count"></p>
+    <progress id="usage-bar" max="100" value="0" aria-label="نسبة الاستخدام اليوم"></progress>
+    <h3>النسخ الاحتياطية</h3>
+    <p>بتنعمل نسخة تلقائيًا كل يوم.</p>
+    <button id="new-backup" class="second">عمل نسخة الآن</button>
+    <p id="backup-msg" class="count" role="status"></p>
+    <ul id="backups" class="list"></ul>
+    <h3>سجل التغييرات</h3>
+    <ul id="audit" class="list"></ul>
+  </section>
+</main>
+
+<nav id="tabs" hidden>
+  <a href="#give">تسليم</a><a href="#missing">لم تستلم</a><a href="#families">العائلات</a><a href="#records">السجل</a><a href="#audit" class="admin">الإدارة</a>
+</nav>
+
+<dialog id="family-dialog">
+  <form id="family-form">
+    <h2 id="family-title"></h2>
+    <label>الرمز <input name="id" dir="ltr" pattern="FAM-[0-9]{4}" placeholder="FAM-0031" required></label>
+    <label>اسم للعرض <input name="label" maxlength="60" required></label>
+    <label>عدد الأفراد <input name="members" type="number" min="1" max="40" required></label>
+    <label>المنطقة <input name="area" maxlength="60" required></label>
+    <button>حفظ</button>
+    <button type="button" class="second cancel">إلغاء</button>
+    <p class="msg" role="status"></p>
+  </form>
+</dialog>
+
+<dialog id="record-dialog">
+  <form id="record-form">
+    <h2>تعديل تسليم</h2>
+    <p id="record-title"></p>
+    <label>الكمية <input name="quantity" type="number" min="1" max="1000" required></label>
+    <label>ملاحظات <input name="notes" maxlength="200"></label>
+    <button>حفظ</button>
+    <button type="button" class="second cancel">إلغاء</button>
+    <p class="msg" role="status"></p>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

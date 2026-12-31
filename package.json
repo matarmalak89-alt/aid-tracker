@@ -1,0 +1,19 @@
+{
+  "name": "gaza-aid-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Course project prototype: records which family received which aid, and blocks duplicates.",
+  "scripts": {
+    "start": "node src/local.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
